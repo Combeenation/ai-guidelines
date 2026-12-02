@@ -22,9 +22,10 @@ Priority: customer specifications and rule spreadsheets, then existing project c
 - Split oversized files by responsibility. Avoid unnecessary module-level state and constants.
 
 ## Functions
-- Declare all named functions at module level with `function`. Use `export function` for entry points. No exported arrow functions, no export default.
+- Declare all named functions at module level with `function`. Use `export function` for entry points. No export default.
+- No const functions: never assign arrow functions or function expressions to `const`/`let` (`const foo = () => {}`), neither at module level nor exported.
 - Always prefix private (non-exported) functions with _ (_applyMaterial). Same for private class methods.
-- Never nest functions: no `function` and no `const`/`let` function (arrow or expression) inside another function or method.
+- Never nest functions: no `function` and no `const`/`let` function inside another function or method. Every function is a separate module-level function.
 - Only short anonymous callbacks passed directly as arguments are allowed. Move longer callback logic into a module-level function.
 
 ## Formatting
@@ -47,10 +48,8 @@ Priority: customer specifications and rule spreadsheets, then existing project c
 - Throw for missing values only when frequent and requiring explicit handling. Otherwise early return.
 - No function descriptions or JSDoc. Comment sparingly, only where needed. Use // TODO:, // NOTE:, // WORKAROUND:.
 
-## Translations and project data
-- Never hardcode user-facing UI text. Use translation keys (max 30 characters, must not start with a digit).
-- Never create translation files (CSV, TSV, Excel) or build any translation tooling.
-- Only when asked, output translations in the chat as a table (KEY | DE | EN | ...).
+## UI texts and project data
+- Check how the project handles user-facing texts (hardcoded in code or provided via Excel/project data) and always follow that existing system.
 - Edit existing product data files directly. No new folder structures unless needed.
 
 ## CSS and UI
@@ -59,3 +58,4 @@ Priority: customer specifications and rule spreadsheets, then existing project c
 - Keep custom CSS in a dedicated file (custom-ui.css). Where supported, import with ?inline and apply via CSSStyleSheet and document.adoptedStyleSheets in index.ts.
 - Use existing platform icons from CSS variables, rendered with CSS mask. If missing, propose a variable name and ask for it to be created in Combeenation. Never invent icon assets.
 - Show a loader on the affected button for longer actions. Full-screen loading mask only if the whole UI is blocked.
+- UI controls that depend on data (and may load longer) use a skeleton loader: render placeholder shapes matching the final layout until the data is available, then replace them with the content. Reuse the project's existing skeleton system. If none exists, build one reusable skeleton system (shared CSS in custom-ui.css plus a shared helper) instead of per-control solutions.
